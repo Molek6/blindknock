@@ -45,7 +45,7 @@ export function timeline(round, transactions = {}) {
   return el(
     'section',
     { class: 'band story' },
-    el('h2', {}, `How round ${round.number} went`),
+    el('h2', {}, round.secret ? `How round ${round.number} went` : `Round ${round.number} so far`),
     el(
       'ol',
       {},
