@@ -18,8 +18,27 @@ import { signedValues, planToScVal } from './protocol.js';
 export const TESTNET = {
   rpcUrl: 'https://soroban-testnet.stellar.org',
   passphrase: Networks.TESTNET,
-  explorer: 'https://stellar.expert/explorer/testnet',
+  horizonUrl: 'https://horizon-testnet.stellar.org',
 };
+
+const LAB_NETWORK =
+  '$=network$id=testnet&label=Testnet&horizonUrl=https:////horizon-testnet.stellar.org' +
+  '&rpcUrl=https:////soroban-testnet.stellar.org' +
+  '&passphrase=Test%20SDF%20Network%20/;%20September%202015;';
+const LAB_KEEPS_SECONDS = 6 * 24 * 3600; // Lab loses transactions after about 7 days.
+
+/** A page about a testnet contract, in Stellar Lab. */
+export function contractLink(contractId) {
+  return `https://lab.stellar.org/smart-contracts/contract-explorer?${LAB_NETWORK}&smartContracts$explorer$contractId=${contractId};;`;
+}
+
+/** A page about a testnet transaction: Stellar Lab, or its raw record once Lab has lost it. */
+export function transactionLink(hash, sentAt = Date.now() / 1000) {
+  if (Date.now() / 1000 - Number(sentAt) > LAB_KEEPS_SECONDS) {
+    return `${TESTNET.horizonUrl}/transactions/${hash}`;
+  }
+  return `https://lab.stellar.org/transaction/dashboard?${LAB_NETWORK}&txDashboard$transactionHash=${hash};;`;
+}
 
 /** Matches `Error` in contracts/blindknock/src/types.rs. */
 export const CONTRACT_ERRORS = {

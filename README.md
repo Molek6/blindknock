@@ -37,18 +37,20 @@ To repeat a draw in your browser, run `npm run dev` and open the address that th
 ## On testnet
 
 <!-- TESTNET -->
-Contract: [`CCHE2XFEL5OHTDS3R3ZJZZFNEKXR57W42FPXRNNR25I4Y4SCLLPABC2Z`](https://stellar.expert/explorer/testnet/contract/CCHE2XFEL5OHTDS3R3ZJZZFNEKXR57W42FPXRNNR25I4Y4SCLLPABC2Z)
+Contract: [`CCHE2XFEL5OHTDS3R3ZJZZFNEKXR57W42FPXRNNR25I4Y4SCLLPABC2Z`](https://lab.stellar.org/smart-contracts/contract-explorer?$=network$id=testnet&label=Testnet&horizonUrl=https:////horizon-testnet.stellar.org&rpcUrl=https:////soroban-testnet.stellar.org&passphrase=Test%20SDF%20Network%20/;%20September%202015;&smartContracts$explorer$contractId=CCHE2XFEL5OHTDS3R3ZJZZFNEKXR57W42FPXRNNR25I4Y4SCLLPABC2Z;;)
 
 One full round, run on December 27, 2026:
 
-| Step | Result | Transaction |
-| --- | --- | --- |
-| Deploy the contract | Accepted | [`63bade92…`](https://stellar.expert/explorer/testnet/tx/63bade926fd807d2ba7388c3a8463bc292ad5563444f0c783ea7f98c1a3d5339) |
-| Register the agency | Accepted | [`e5162e9f…`](https://stellar.expert/explorer/testnet/tx/e5162e9ff9f9e0acf74837a508287c77e42dc02eb505e1a3de1c1cae892dd54f) |
-| Commit to the site list and secret | Accepted | [`5865aee6…`](https://stellar.expert/explorer/testnet/tx/5865aee6ae664c04206bb23fd568cb143a186ecb815f5b9fa9374fc137061fad) |
-| Submit drand's number | Accepted | [`65554886…`](https://stellar.expert/explorer/testnet/tx/6555488664191834273deae0d4413f18c742062dcdfffc9a8044d7942e36fe5b) |
-| Reveal a rigged site list | Refused with `WrongPicks` | [`670ae330…`](https://stellar.expert/explorer/testnet/tx/670ae3301f13d5a0ef18efa6f0543baa621b20005cf139daed6a5a0b87b9e6bf) |
-| Reveal the honest site list | Accepted | [`44b70c9f…`](https://stellar.expert/explorer/testnet/tx/44b70c9fc097cfb788e26f2fe4339248f2223b1af5d90a637bbf793adde5ea2b) |
+| Step | Result | Transaction | Raw record |
+| --- | --- | --- | --- |
+| Deploy the contract | Accepted | [`63bade92…`](https://lab.stellar.org/transaction/dashboard?$=network$id=testnet&label=Testnet&horizonUrl=https:////horizon-testnet.stellar.org&rpcUrl=https:////soroban-testnet.stellar.org&passphrase=Test%20SDF%20Network%20/;%20September%202015;&txDashboard$transactionHash=63bade926fd807d2ba7388c3a8463bc292ad5563444f0c783ea7f98c1a3d5339;;) | [Record](https://horizon-testnet.stellar.org/transactions/63bade926fd807d2ba7388c3a8463bc292ad5563444f0c783ea7f98c1a3d5339) |
+| Register the agency | Accepted | [`e5162e9f…`](https://lab.stellar.org/transaction/dashboard?$=network$id=testnet&label=Testnet&horizonUrl=https:////horizon-testnet.stellar.org&rpcUrl=https:////soroban-testnet.stellar.org&passphrase=Test%20SDF%20Network%20/;%20September%202015;&txDashboard$transactionHash=e5162e9ff9f9e0acf74837a508287c77e42dc02eb505e1a3de1c1cae892dd54f;;) | [Record](https://horizon-testnet.stellar.org/transactions/e5162e9ff9f9e0acf74837a508287c77e42dc02eb505e1a3de1c1cae892dd54f) |
+| Commit to the site list and secret | Accepted | [`5865aee6…`](https://lab.stellar.org/transaction/dashboard?$=network$id=testnet&label=Testnet&horizonUrl=https:////horizon-testnet.stellar.org&rpcUrl=https:////soroban-testnet.stellar.org&passphrase=Test%20SDF%20Network%20/;%20September%202015;&txDashboard$transactionHash=5865aee6ae664c04206bb23fd568cb143a186ecb815f5b9fa9374fc137061fad;;) | [Record](https://horizon-testnet.stellar.org/transactions/5865aee6ae664c04206bb23fd568cb143a186ecb815f5b9fa9374fc137061fad) |
+| Submit drand's number | Accepted | [`65554886…`](https://lab.stellar.org/transaction/dashboard?$=network$id=testnet&label=Testnet&horizonUrl=https:////horizon-testnet.stellar.org&rpcUrl=https:////soroban-testnet.stellar.org&passphrase=Test%20SDF%20Network%20/;%20September%202015;&txDashboard$transactionHash=6555488664191834273deae0d4413f18c742062dcdfffc9a8044d7942e36fe5b;;) | [Record](https://horizon-testnet.stellar.org/transactions/6555488664191834273deae0d4413f18c742062dcdfffc9a8044d7942e36fe5b) |
+| Reveal a rigged site list | Refused with `WrongPicks` | [`670ae330…`](https://lab.stellar.org/transaction/dashboard?$=network$id=testnet&label=Testnet&horizonUrl=https:////horizon-testnet.stellar.org&rpcUrl=https:////soroban-testnet.stellar.org&passphrase=Test%20SDF%20Network%20/;%20September%202015;&txDashboard$transactionHash=670ae3301f13d5a0ef18efa6f0543baa621b20005cf139daed6a5a0b87b9e6bf;;) | [Record](https://horizon-testnet.stellar.org/transactions/670ae3301f13d5a0ef18efa6f0543baa621b20005cf139daed6a5a0b87b9e6bf) |
+| Reveal the honest site list | Accepted | [`44b70c9f…`](https://lab.stellar.org/transaction/dashboard?$=network$id=testnet&label=Testnet&horizonUrl=https:////horizon-testnet.stellar.org&rpcUrl=https:////soroban-testnet.stellar.org&passphrase=Test%20SDF%20Network%20/;%20September%202015;&txDashboard$transactionHash=44b70c9fc097cfb788e26f2fe4339248f2223b1af5d90a637bbf793adde5ea2b;;) | [Record](https://horizon-testnet.stellar.org/transactions/44b70c9fc097cfb788e26f2fe4339248f2223b1af5d90a637bbf793adde5ea2b) |
+
+The transaction links open in Stellar Lab, which shows them for about a week. The raw records stay available after that, until Stellar next resets testnet.
 
 Submitting drand's number, the heaviest step, reserved 28.6 million instructions. The contract on the ledger is the file `wasm/blindknock.wasm`, with SHA-256 `5e458b3a7f37f649e14b6ab217f86b92707a715c09a0eff85632a714385a9ff8`.
 <!-- /TESTNET -->

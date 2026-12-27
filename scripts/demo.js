@@ -2,7 +2,7 @@
 
 import { bytesToHex, randomBytes } from '@noble/hashes/utils.js';
 import { AgencyDesk, waitForDrand } from '../src/agency.js';
-import { BlindKnockClient, ContractError, TESTNET, deploy } from '../src/client.js';
+import { BlindKnockClient, ContractError, contractLink, deploy, transactionLink } from '../src/client.js';
 import { drandRoundTime } from '../src/protocol.js';
 import { createPayer, readDeployment, readProjectFile } from '../src/setup.js';
 
@@ -11,7 +11,6 @@ const DRAW_IN_SECONDS = 90;
 const DEADLINE_IN_SECONDS = 3600;
 const LIST_FILE = 'web/public/sites.json';
 
-const link = (hash) => `${TESTNET.explorer}/tx/${hash}`;
 const step = (title, ...lines) => {
   console.log(`\n${title}`);
   for (const line of lines) console.log(`  ${line}`);
@@ -29,10 +28,10 @@ if (!contractId) {
 }
 const client = new BlindKnockClient({ contractId, payer });
 const desk = new AgencyDesk(client, randomBytes(32));
-step('BlindKnock demo on Stellar testnet', `Contract: ${TESTNET.explorer}/contract/${contractId}`);
+step('BlindKnock demo on Stellar testnet', `Contract: ${contractLink(contractId)}`);
 
 const registered = await desk.register('Harbour Watch (demo)');
-step('1. A made-up agency registers its quantum-resistant key', link(registered.hash));
+step('1. A made-up agency registers its quantum-resistant key', transactionLink(registered.hash));
 
 const { plan, secret } = desk.prepare({
   listBytes,
@@ -46,12 +45,12 @@ const { hash: commitHash, value: number } = await desk.commit(plan);
 step(
   `2. It commits to ${sites.length} sites and a hidden secret, before the random number exists`,
   `drand round ${plan.drand_round}, due ${new Date(drandRoundTime(plan.drand_round) * 1000).toISOString()}`,
-  link(commitHash),
+  transactionLink(commitHash),
 );
 
 step('3. Waiting for the public random number…');
 const drawn = await client.submitRandomness(desk.id, number, await waitForDrand(plan.drand_round));
-console.log(`  Checked and saved by the contract: ${link(drawn.hash)}`);
+console.log(`  Checked and saved by the contract: ${transactionLink(drawn.hash)}`);
 
 const picks = await desk.privatePicks(number, secret);
 step('4. Only the agency can work out the chosen sites, and it visits them', names(picks));
@@ -68,12 +67,12 @@ try {
   throw new Error('The contract accepted a rigged list. This is a bug.');
 } catch (error) {
   if (!(error instanceof ContractError) || error.reason !== 'WrongPicks') throw error;
-  console.log(`  Refused by the contract (${error.reason}): ${link(error.hash)}`);
+  console.log(`  Refused by the contract (${error.reason}): ${transactionLink(error.hash)}`);
 }
 
 const revealed = await desk.reveal(number, secret, picks);
 const round = await client.getRound(desk.id, number);
-step('6. It reveals the real list, and the contract accepts it', link(revealed.hash));
+step('6. It reveals the real list, and the contract accepts it', transactionLink(revealed.hash));
 step(`Result: ${round.status}`, names(round.picks), `Agency ID: ${bytesToHex(desk.id)}`);
 console.log('\nTo repeat the draw in a browser, run "npm run dev" and open:');
 console.log(`  http://localhost:5173/?contract=${contractId}&agency=${bytesToHex(desk.id)}`);

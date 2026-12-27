@@ -1,7 +1,7 @@
 import '@fontsource-variable/overpass';
 import { hexToBytes } from '@noble/hashes/utils.js';
 import { fetchDrand } from '../src/agency.js';
-import { BlindKnockClient, TESTNET } from '../src/client.js';
+import { BlindKnockClient, transactionLink } from '../src/client.js';
 import { verifyRound } from '../src/verify.js';
 import { el } from './dom.js';
 import { checkRow, evidence, timeline } from './record.js';
@@ -95,17 +95,17 @@ function showAgency({ agency, rounds, isExample, isCurrent }) {
     buttons.forEach((button, i) => button.setAttribute('aria-pressed', rounds[i] === round));
     showRound(round, {
       header: [about, picker],
-      transactions: isExample ? exampleTransactions(round.number) : {},
+      transactions: isExample ? exampleTransactions(round) : {},
       isCurrent: () => isCurrent() && selected === round,
     });
   };
   select(rounds[0]);
 }
 
-function exampleTransactions(number) {
+function exampleTransactions({ number, committed_at: sentAt }) {
   const example = saved.exampleRound;
   if (example?.number !== number) return {};
-  const link = (hash) => hash && `${TESTNET.explorer}/tx/${hash}`;
+  const link = (hash) => hash && transactionLink(hash, sentAt);
   return {
     commit: link(example.commitHash),
     draw: link(example.drawHash),
