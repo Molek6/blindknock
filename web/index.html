@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BlindKnock</title>
+    <meta name="description" content="Surprise inspections nobody can rig." />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <p class="brand">BlindKnock</p>
+      <h1>Surprise inspections nobody can rig</h1>
+      <p class="lead">
+        An agency locks in its site list and a hidden secret. A public random number that doesn't
+        exist yet then decides which doors get the knock. Check any finished round here.
+      </p>
+      <form id="lookup">
+        <label>Agency ID <input name="agency" required pattern="[0-9a-fA-F]{64}" spellcheck="false" autocomplete="off" /></label>
+        <label>Contract <input name="contract" required pattern="C[A-Z2-7]{55}" spellcheck="false" autocomplete="off" /></label>
+        <button>Show rounds</button>
+      </form>
+    </header>
+    <main id="app" aria-live="polite"></main>
+    <footer>Stellar testnet demo. The code has not been audited.</footer>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

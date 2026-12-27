@@ -1,0 +1,65 @@
+{
+  "title": "Made-up sites for the BlindKnock demo",
+  "sites": [
+    {
+      "name": "Bluegate Care Home"
+    },
+    {
+      "name": "Mill Lane Nursery"
+    },
+    {
+      "name": "Harbour Fish Market"
+    },
+    {
+      "name": "Eastfield Bakery"
+    },
+    {
+      "name": "Quarry Road School"
+    },
+    {
+      "name": "Northside Clinic"
+    },
+    {
+      "name": "Lantern Street Kitchen"
+    },
+    {
+      "name": "Riverside Packing Plant"
+    },
+    {
+      "name": "Old Dock Cold Store"
+    },
+    {
+      "name": "Cedar Court Care Home"
+    },
+    {
+      "name": "Tanner's Yard Workshop"
+    },
+    {
+      "name": "Brightwell Dairy"
+    },
+    {
+      "name": "Station Road Pharmacy"
+    },
+    {
+      "name": "Greenacre Poultry Farm"
+    },
+    {
+      "name": "Hilltop Boarding House"
+    },
+    {
+      "name": "Saltmarsh Cannery"
+    },
+    {
+      "name": "Market Square Canteen"
+    },
+    {
+      "name": "Weaver's Row Factory"
+    },
+    {
+      "name": "Kingfisher Day Centre"
+    },
+    {
+      "name": "Orchard Lane Abattoir"
+    }
+  ]
+}
