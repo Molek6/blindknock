@@ -32,7 +32,7 @@ npm run demo
 
 The demo takes about two minutes. It creates a free testnet account, runs a full round, tries to rig it, and prints a link for each transaction.
 
-To repeat a draw in your browser, run `npm run dev` and open the address that the demo prints. Click another door to see the check fail.
+To repeat a draw in your browser, run `npm run dev` and open the address that the demo prints. Close an open door, or open another one, to see the check fail.
 
 ## On testnet
 
