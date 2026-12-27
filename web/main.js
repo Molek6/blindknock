@@ -74,7 +74,8 @@ function showAgency(agency, rounds) {
     showRound(detail, round);
   };
   const unrevealed = rounds.filter(({ status }) => status === 'Overdue').length;
-  const summary = `${agency.round_count} rounds started, ${unrevealed} overdue`;
+  const started = agency.round_count === 1 ? '1 round' : `${agency.round_count} rounds`;
+  const summary = `${started} started, ${unrevealed} overdue`;
   app.replaceChildren(
     el('h2', {}, agency.name),
     el('p', { class: 'status' }, `${summary}. The name is the agency's own claim.`),
