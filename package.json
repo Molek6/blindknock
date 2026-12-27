@@ -12,7 +12,7 @@
     "demo": "node scripts/demo.js",
     "deploy": "node scripts/deploy.js",
     "dev": "vite web",
-    "build": "vite build web",
+    "build": "vite build web --base=./",
     "test": "node --test",
     "build:contract": "stellar contract build --out-dir wasm"
   },
