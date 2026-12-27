@@ -13,7 +13,7 @@ const saved = Object.values(
 const MAX_ROUNDS_SHOWN = 20;
 const MAX_DOORS = 500;
 const STATUS_TEXT = {
-  AwaitingRandomness: ['Waiting for the random number', 'Nobody can know the sites yet, not even the agency.'],
+  AwaitingRandomness: ['Waiting for the random number', 'It has not been submitted to the contract yet.'],
   AwaitingReveal: ['The sites are still secret', 'They have been drawn, but the agency has not revealed them yet.'],
   Overdue: ['This round is overdue', 'The agency missed its deadline to reveal the sites.'],
 };
