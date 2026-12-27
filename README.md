@@ -4,6 +4,8 @@
 
 Inspectors of factories, care homes or schools can quietly skip a friend's site and call the choice random. BlindKnock lets an agency prove that its choice really was random, without revealing the chosen sites until the visits are over.
 
+**[Open the live page](https://molek6.github.io/blindknock/)** to check a real testnet round in your browser, then try to rig it. There is nothing to install.
+
 It is for watchdog groups and brands that inspect their suppliers, and later for public regulators.
 
 > Hackathon project for Stellar Hacks: Full Orbit. It runs on testnet and has not been audited.
