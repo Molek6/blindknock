@@ -3,26 +3,75 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>BlindKnock</title>
-    <meta name="description" content="Surprise inspections nobody can rig." />
+    <meta name="theme-color" content="#1a49c8" />
+    <title>BlindKnock: surprise inspections nobody can rig</title>
+    <meta
+      name="description"
+      content="Check a real inspection draw on Stellar testnet in your browser, then try to rig it."
+    />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <header>
-      <p class="brand">BlindKnock</p>
-      <h1>Surprise inspections nobody can rig</h1>
-      <p class="lead">
-        An agency locks in its site list and a hidden secret. A public random number that doesn't
-        exist yet then decides which doors get the knock. Check any finished round here.
-      </p>
-      <form id="lookup">
-        <label>Agency ID <input name="agency" required pattern="[0-9a-fA-F]{64}" spellcheck="false" autocomplete="off" /></label>
-        <label>Contract <input name="contract" required pattern="C[A-Z2-7]{55}" spellcheck="false" autocomplete="off" /></label>
-        <button>Show rounds</button>
-      </form>
+    <header class="band bar">
+      <a class="brand" href="./"><img src="./icon.svg" alt="" width="28" height="28" />BlindKnock</a>
+      <nav>
+        <a href="#record">The record</a>
+        <a href="#lookup">Check an agency</a>
+        <a href="https://github.com/Molek6/blindknock">Code</a>
+      </nav>
     </header>
-    <main id="app" aria-live="polite"></main>
-    <footer>Stellar testnet demo. The code has not been audited.</footer>
+    <main>
+      <section class="band hero">
+        <div class="intro">
+          <h1>Surprise inspections nobody can rig</h1>
+          <p>
+            Inspectors can skip a friend's site and call the choice random. Here the agency locks in
+            its site list first, and a public random number that doesn't exist yet decides which doors
+            get the knock.
+          </p>
+        </div>
+        <div id="verdict" class="verdict" role="status"></div>
+        <div id="street" class="street"></div>
+      </section>
+      <div id="record"></div>
+      <section class="band about">
+        <div>
+          <h2>Who it is for</h2>
+          <p>
+            Watchdog groups, and brands that inspect their suppliers. Anyone who doubts a choice can
+            repeat it here without asking the agency.
+          </p>
+          <p>
+            Agencies sign each step with ML-DSA-65, a quantum-resistant signature, because inspection
+            records may need to be trusted for decades.
+          </p>
+        </div>
+        <div>
+          <h2>What it can't prove</h2>
+          <ul>
+            <li>That a visit happened, or that the site list was complete.</li>
+            <li>That nobody inside the agency warned a site.</li>
+            <li>Why an agency didn't reveal. It can only show that the round is overdue.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="band find">
+        <form id="lookup">
+          <h2>Check another agency</h2>
+          <label>
+            Agency ID
+            <input name="agency" required pattern="[0-9a-fA-F]{64}" spellcheck="false" autocomplete="off" />
+          </label>
+          <label>
+            Contract
+            <input name="contract" required pattern="C[A-Z2-7]{55}" spellcheck="false" autocomplete="off" />
+          </label>
+          <button>Show its rounds</button>
+        </form>
+      </section>
+    </main>
+    <footer class="band">Runs on Stellar testnet. The code has not been audited.</footer>
     <script type="module" src="./main.js"></script>
   </body>
 </html>

@@ -1,23 +1,27 @@
-import { bytesToHex, hexToBytes } from '@noble/hashes/utils.js';
+import '@fontsource-variable/overpass';
+import { hexToBytes } from '@noble/hashes/utils.js';
 import { fetchDrand } from '../src/agency.js';
-import { BlindKnockClient } from '../src/client.js';
-import { drandRoundTime } from '../src/protocol.js';
+import { BlindKnockClient, TESTNET } from '../src/client.js';
 import { verifyRound } from '../src/verify.js';
+import { el } from './dom.js';
+import { checkRow, evidence, timeline } from './record.js';
+import { drawStreet } from './street.js';
 
 const saved = Object.values(
   import.meta.glob('../deployments/testnet.json', { eager: true, import: 'default' }),
 )[0];
 const MAX_ROUNDS_SHOWN = 20;
+const MAX_DOORS = 500;
 const STATUS_TEXT = {
-  AwaitingRandomness: 'Waiting for the random number',
-  AwaitingReveal: 'Sites drawn. The agency has not revealed them yet',
-  Overdue: 'Overdue. The agency missed its deadline to reveal',
-  Revealed: 'Revealed on time',
-  RevealedLate: 'Revealed after the deadline',
+  AwaitingRandomness: ['Waiting for the random number', 'It has not been submitted to the contract yet.'],
+  AwaitingReveal: ['The sites are still secret', 'They have been drawn, but the agency has not revealed them yet.'],
+  Overdue: ['This round is overdue', 'The agency missed its deadline to reveal the sites.'],
 };
 
 let latestLoad = 0;
-const app = document.querySelector('#app');
+const verdict = document.querySelector('#verdict');
+const street = document.querySelector('#street');
+const record = document.querySelector('#record');
 const form = document.querySelector('#lookup');
 const query = new URLSearchParams(location.search);
 form.agency.value = query.get('agency') ?? saved?.exampleAgency ?? '';
@@ -27,101 +31,114 @@ form.addEventListener('submit', (event) => {
   event.preventDefault();
   const next = new URLSearchParams({ agency: form.agency.value, contract: form.contract.value });
   history.replaceState(null, '', `?${next}`);
+  scrollTo({ top: 0 });
   load();
 });
-/** Builds an element. Text is never read as HTML, because names come from the ledger. */
-function el(tag, props = {}, ...children) {
-  const node = document.createElement(tag);
-  for (const [name, value] of Object.entries(props)) {
-    if (name.startsWith('on')) node.addEventListener(name.slice(2), value);
-    else if (name === 'class') node.className = value;
-    else if (name.startsWith('aria-')) node.setAttribute(name, value);
-    else node[name] = value;
-  }
-  node.append(...children);
-  return node;
+
+/** Fills the sign above the doors. `tone` is good, bad or empty. */
+function showVerdict(tone, title, ...children) {
+  verdict.className = `verdict ${tone}`;
+  verdict.replaceChildren(el('h2', {}, title), ...children);
 }
 
 async function load() {
   const current = ++latestLoad;
-  app.replaceChildren(el('p', {}, 'Reading the ledger…'));
+  const isCurrent = () => current === latestLoad;
+  showVerdict('', 'Reading the ledger…');
+  street.replaceChildren();
+  record.replaceChildren();
   try {
-    const client = new BlindKnockClient({ contractId: form.contract.value.trim() });
-    const id = hexToBytes(form.agency.value.trim());
+    const contractId = form.contract.value.trim();
+    const agencyId = form.agency.value.trim().toLowerCase();
+    const client = new BlindKnockClient({ contractId });
+    const id = hexToBytes(agencyId);
     const agency = await client.getAgency(id);
     const count = agency.round_count;
     const oldest = Math.max(1, count - MAX_ROUNDS_SHOWN + 1);
     const numbers = Array.from({ length: count - oldest + 1 }, (_, i) => count - i);
     const rounds = await Promise.all(numbers.map((number) => client.getRound(id, number)));
-    if (current === latestLoad) showAgency(agency, rounds);
+    const isExample = contractId === saved?.contractId && agencyId === saved?.exampleAgency;
+    if (isCurrent()) showAgency({ agency, rounds, isExample, isCurrent });
   } catch (error) {
-    if (current !== latestLoad) return;
+    if (!isCurrent()) return;
     const missing = error.reason === 'AgencyNotFound';
-    const text = missing
-      ? 'This contract has no agency with that ID.'
-      : `Could not read the ledger. ${error.message}`;
-    app.replaceChildren(el('p', { class: 'status bad' }, text));
+    showVerdict(
+      'bad',
+      missing ? 'No such agency' : 'Could not read the ledger',
+      el('p', {}, missing ? 'This contract has no agency with that ID.' : error.message),
+    );
   }
 }
 
-function showAgency(agency, rounds) {
-  const detail = el('section', { class: 'card' });
+function showAgency({ agency, rounds, isExample, isCurrent }) {
+  const overdue = rounds.filter(({ status }) => status === 'Overdue').length;
+  const started = agency.round_count === 1 ? '1 round' : `${agency.round_count} rounds`;
+  const shown = rounds.length < agency.round_count ? ` in the latest ${rounds.length}` : '';
+  const note = isExample
+    ? 'The agency and its sites are made up. The round is real.'
+    : "The name is the agency's own claim.";
+  const about = el(
+    'p',
+    { class: 'agency' },
+    el('strong', {}, agency.name),
+    ` ${started} started, ${overdue} overdue${shown}. ${note}`,
+  );
+  if (!rounds.length) return showVerdict('', 'No rounds yet', about);
+
+  let selected;
   const buttons = rounds.map((round) =>
     el('button', { type: 'button', onclick: () => select(round) }, `Round ${round.number}`),
   );
+  const picker = el('div', { class: 'rounds' }, ...(rounds.length > 1 ? buttons : []));
   const select = (round) => {
+    selected = round;
     buttons.forEach((button, i) => button.setAttribute('aria-pressed', rounds[i] === round));
-    showRound(detail, round);
+    showRound(round, {
+      header: [about, picker],
+      transactions: isExample ? exampleTransactions(round.number) : {},
+      isCurrent: () => isCurrent() && selected === round,
+    });
   };
-  const unrevealed = rounds.filter(({ status }) => status === 'Overdue').length;
-  const started = agency.round_count === 1 ? '1 round' : `${agency.round_count} rounds`;
-  const summary = `${started} started, ${unrevealed} overdue`;
-  app.replaceChildren(
-    el('h2', {}, agency.name),
-    el('p', { class: 'status' }, `${summary}. The name is the agency's own claim.`),
-    el('div', { class: 'rounds' }, ...buttons),
-  );
-  if (!rounds.length) return;
-  app.append(detail);
   select(rounds[0]);
 }
 
-async function showRound(detail, round) {
+function exampleTransactions(number) {
+  const example = saved.exampleRound;
+  if (example?.number !== number) return {};
+  const link = (hash) => hash && `${TESTNET.explorer}/tx/${hash}`;
+  return {
+    commit: link(example.commitHash),
+    draw: link(example.drawHash),
+    refused: link(example.refusedHash),
+    reveal: link(example.revealHash),
+  };
+}
+
+async function showRound(round, { header, transactions, isCurrent }) {
   const { plan } = round;
-  const bad = ['Overdue', 'RevealedLate'].includes(round.status);
-  const time = (seconds) => new Date(Number(seconds) * 1000).toLocaleString();
-  const body = el('div', {}, el('p', {}, 'Loading the site list…'));
-  detail.replaceChildren(
-    el('h2', {}, `Round ${round.number}: ${plan.pick_count} of ${plan.site_count} sites`),
-    el('p', { class: bad ? 'status bad' : 'status' }, `${STATUS_TEXT[round.status]}.`),
-    body,
-    el('h3', {}, 'On the ledger'),
-    facts({
-      Committed: time(round.committed_at),
-      'Random number due': `${time(drandRoundTime(plan.drand_round))} (drand round ${plan.drand_round})`,
-      'Reveal deadline': time(plan.reveal_deadline),
-      'Site list fingerprint': bytesToHex(plan.list_hash),
-      'Secret fingerprint': bytesToHex(plan.secret_hash),
-      'Random number': round.randomness ? bytesToHex(round.randomness) : 'Not submitted yet',
-      Secret: round.secret ? bytesToHex(round.secret) : 'Still hidden',
-    }),
-  );
+  const checkList = el('ul', { class: 'checks' });
+  showVerdict('', 'Checking the draw…', ...header);
+  street.replaceChildren();
+  record.replaceChildren(timeline(round, transactions), evidence(round, checkList));
 
   const [list, drandSignature] = await Promise.all([
     fetchList(plan.list_uri).catch(() => undefined),
     round.secret ? fetchDrand(plan.drand_round).catch(() => undefined) : undefined,
   ]);
-  const names = Array.from(
-    { length: Math.min(plan.site_count, 500) },
-    (_, index) => list?.sites[index]?.name ?? `Site ${index + 1}`,
-  );
-  if (round.secret) showDraw(body, { round, list, drandSignature, names });
-  else body.replaceChildren(doors(names, []));
-}
+  if (!isCurrent()) return;
 
-function showDraw(body, { round, list, drandSignature, names }) {
+  const siteName = (index) => list?.sites[index]?.name ?? `Site ${index + 1}`;
+  const names = Array.from({ length: Math.min(plan.site_count, MAX_DOORS) }, (_, i) => siteName(i));
+  if (!round.secret) {
+    const [title, text] = STATUS_TEXT[round.status];
+    showVerdict(round.status === 'Overdue' ? 'bad' : '', title, el('p', {}, text), ...header);
+    drawStreet(street, names)({ claimed: [], drawn: [] });
+    checkList.replaceChildren(el('li', {}, 'The checks run once the agency reveals its secret.'));
+    return;
+  }
+
   let claimed = [...round.picks];
-  const render = () => {
+  const update = () => {
     const checks = verifyRound({
       round,
       listBytes: list?.bytes,
@@ -129,63 +146,62 @@ function showDraw(body, { round, list, drandSignature, names }) {
       drandSignature,
       picks: claimed,
     });
-    const changed = claimed.some((site, index) => site !== round.picks[index]);
-    body.replaceChildren(
-      doors(names, claimed, swap),
-      el(
-        'div',
-        { class: 'row' },
-        el('span', {}, changed ? 'You changed the list.' : 'Try to rig it: click any other door.'),
-        ...(changed ? [el('button', { type: 'button', class: 'plain', onclick: reset }, 'Undo')] : []),
-      ),
-      el('h3', {}, 'Checked in your browser'),
-      el('ul', { class: 'checks' }, ...checks.map(checkRow)),
-    );
+    updateDoors({ claimed, drawn: round.picks });
+    checkList.replaceChildren(...checks.map(checkRow));
+    showResult({ round, claimed, checks, siteName, header, reset });
   };
-  const swap = (site) => {
-    if (claimed.includes(site)) return;
-    claimed = [site, ...round.picks.slice(1)];
-    render();
+  const toggle = (site) => {
+    const next = new Set(claimed);
+    if (!next.delete(site)) next.add(site);
+    // Honest sites keep their draw order, so undoing every change passes again.
+    claimed = [...new Set([...round.picks, ...next])].filter((index) => next.has(index));
+    update();
   };
   const reset = () => {
     claimed = [...round.picks];
-    render();
+    update();
+    street.querySelector('.door')?.focus({ preventScroll: true });
   };
-  render();
+  const updateDoors = drawStreet(street, names, toggle);
+  update();
 }
 
-function doors(names, picked, onPick) {
-  return el(
-    'div',
-    { class: 'doors' },
-    ...names.map((name, index) =>
-      el(
-        'button',
-        {
-          type: 'button',
-          class: 'door',
-          disabled: !onPick,
-          'aria-pressed': picked.includes(index),
-          onclick: () => onPick?.(index),
-        },
-        name,
-      ),
-    ),
-  );
-}
+function showResult({ round, claimed, checks, siteName, header, reset }) {
+  const passed = checks.filter(({ ok }) => ok).length;
+  const failed = checks.filter(({ ok }) => ok === false);
+  const score = el('p', { class: 'score' }, `${passed} of ${checks.length} checks passed`);
+  const leftOut = round.picks.filter((site) => !claimed.includes(site));
+  const added = claimed.filter((site) => !round.picks.includes(site));
 
-function checkRow({ label, ok }) {
-  const [text, tone] =
-    ok === null ? ["Can't check", 'unknown'] : ok ? ['Passed', 'good'] : ['Failed', 'bad'];
-  return el('li', {}, el('strong', { class: tone }, text), el('span', {}, label));
-}
+  if (leftOut.length || added.length) {
+    const reasons = [
+      ...leftOut.map((site) => `${siteName(site)} was drawn but left out.`),
+      ...added.map((site) => `${siteName(site)} was never drawn.`),
+    ];
+    const hidden = reasons.length - 2;
+    const text = reasons.slice(0, 2).join(' ') + (hidden > 0 ? ` And ${hidden} more.` : '');
+    showVerdict(
+      'bad',
+      'Caught',
+      score,
+      el('p', {}, text),
+      el('button', { type: 'button', onclick: reset }, 'Put the real list back'),
+    );
+    return;
+  }
 
-function facts(entries) {
-  const rows = Object.entries(entries).flatMap(([name, value]) => [
-    el('dt', {}, name),
-    el('dd', {}, value),
-  ]);
-  return el('dl', {}, ...rows);
+  const late = round.status === 'RevealedLate' ? ' The agency revealed it after its deadline.' : '';
+  const hint = el('p', { class: 'hint' }, 'Now try to rig it. Close an open door, or open another one.');
+  if (failed.length) {
+    const labels = failed.map(({ label }) => el('li', {}, label));
+    const title = "This round doesn't check out";
+    showVerdict('bad', title, score, el('p', {}, `These checks failed.${late}`), el('ul', {}, ...labels), ...header);
+  } else if (passed < checks.length) {
+    showVerdict('', 'Not everything could be checked', score, el('p', {}, `Nothing failed.${late}`), hint, ...header);
+  } else {
+    const text = `The draw really did pick these ${claimed.length} of ${round.plan.site_count} sites.${late}`;
+    showVerdict(late ? '' : 'good', 'This choice checks out', score, el('p', {}, text), hint, ...header);
+  }
 }
 
 async function fetchList(uri) {
