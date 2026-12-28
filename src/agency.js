@@ -3,7 +3,7 @@
 import { randomBytes } from '@noble/hashes/utils.js';
 import {
   DRAND,
-  agencyKeys,
+  signingKeys,
   drandRoundAt,
   drandRoundTime,
   expandDrandSignature,
@@ -21,7 +21,7 @@ export class AgencyDesk {
   /** `seed` is the agency's 32-byte signing seed. Keep it private. */
   constructor(client, seed) {
     this.client = client;
-    this.keys = agencyKeys(seed);
+    this.keys = signingKeys(seed);
     this.id = this.keys.id;
   }
 
@@ -51,8 +51,12 @@ export class AgencyDesk {
 
   async commit(plan) {
     const { round_count: rounds } = await this.client.getAgency(this.id);
-    const signature = this.#sign('commit', signedValues.commit(this.id, rounds + 1, plan));
-    return this.client.commit(this.id, plan, signature);
+    return this.client.commit(this.id, plan, this.signCommit(rounds + 1, plan));
+  }
+
+  /** Signs a commit without sending it. `number` is the agency's next round number. */
+  signCommit(number, plan) {
+    return this.#sign('commit', signedValues.commit(this.id, number, plan));
   }
 
   /** Works out the chosen sites privately. Needs the random number to be on the ledger. */

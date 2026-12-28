@@ -1,9 +1,11 @@
-// Runs one inspection round on Stellar testnet, including an attempt to rig it.
+// Runs one inspection round on Stellar testnet, including an attempt to rig it and a visit receipt.
 
-import { bytesToHex, randomBytes } from '@noble/hashes/utils.js';
+import { bytesToHex, randomBytes, utf8ToBytes } from '@noble/hashes/utils.js';
 import { AgencyDesk, waitForDrand } from '../src/agency.js';
-import { BlindKnockClient, ContractError, contractLink, deploy, transactionLink } from '../src/client.js';
-import { drandRoundTime } from '../src/protocol.js';
+import { BlindKnockClient } from '../src/client.js';
+import { ContractError, contractLink, transactionLink } from '../src/contract.js';
+import { drandRoundTime, sha256 } from '../src/protocol.js';
+import { InspectorDesk, ReceiptsClient } from '../src/receipts.js';
 import { createPayer, readDeployment, readProjectFile } from '../src/setup.js';
 
 const PICK_COUNT = 3;
@@ -21,11 +23,7 @@ const { sites } = JSON.parse(listBytes);
 const names = (picks) => picks.map((index) => sites[index].name).join(', ');
 
 const payer = await createPayer();
-let { contractId } = readDeployment() ?? {};
-if (!contractId) {
-  step('No saved contract, so deploying a new one…');
-  ({ contractId } = await deploy(readProjectFile('wasm/blindknock.wasm'), payer));
-}
+const { contractId, receipts: receiptsContract } = readDeployment();
 const client = new BlindKnockClient({ contractId, payer });
 const desk = new AgencyDesk(client, randomBytes(32));
 step('BlindKnock demo on Stellar testnet', `Contract: ${contractLink(contractId)}`);
@@ -53,6 +51,7 @@ const drawn = await client.submitRandomness(desk.id, number, await waitForDrand(
 console.log(`  Checked and saved by the contract: ${transactionLink(drawn.hash)}`);
 
 const picks = await desk.privatePicks(number, secret);
+const visitedAt = Math.floor(Date.now() / 1000);
 step('4. Only the agency can work out the chosen sites, and it visits them', names(picks));
 
 const spared = picks[0];
@@ -71,8 +70,19 @@ try {
 }
 
 const revealed = await desk.reveal(number, secret, picks);
+const receipts = new ReceiptsClient({ contractId: receiptsContract.contractId, payer });
+const inspector = new InspectorDesk(receipts, desk.id, randomBytes(32));
 const round = await client.getRound(desk.id, number);
 step('6. It reveals the real list, and the contract accepts it', transactionLink(revealed.hash));
+
+await receipts.appoint(desk.keys, 'Inspector 1 (demo)', inspector.keys.publicKey);
+const report = utf8ToBytes(`Made-up report on ${sites[picks[0]].name}. ${bytesToHex(randomBytes(16))}`);
+const filed = await inspector.file(number, picks[0], sha256(report), visitedAt);
+step(
+  `7. An inspector signs a receipt for ${sites[picks[0]].name}. The report itself stays private`,
+  transactionLink(filed.hash),
+);
+
 step(`Result: ${round.status}`, names(round.picks), `Agency ID: ${bytesToHex(desk.id)}`);
 console.log('\nTo repeat the draw in a browser, run "npm run dev" and open:');
 console.log(`  http://localhost:5173/?contract=${contractId}&agency=${bytesToHex(desk.id)}`);

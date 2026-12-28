@@ -16,8 +16,10 @@
     <header class="band bar">
       <a class="brand" href="./"><img src="./icon.svg" alt="" width="28" height="28" />BlindKnock</a>
       <nav>
-        <a href="#record">The record</a>
-        <a href="#lookup">Check an agency</a>
+        <a href="#record">This round</a>
+        <a href="#profile">The agency</a>
+        <a href="#rig">Rig it</a>
+        <a href="#lookup">Look up</a>
         <a href="https://github.com/Molek6/blindknock">Code</a>
       </nav>
     </header>
@@ -35,12 +37,14 @@
         <div id="street" class="street"></div>
       </section>
       <div id="record"></div>
+      <div id="profile"></div>
+      <section id="rig" class="band rig"></section>
       <section class="band about">
         <div>
           <h2>Who it is for</h2>
           <p>
             Watchdog groups, and brands that inspect their suppliers. Anyone who doubts a choice can
-            repeat it here without asking the agency.
+            repeat it here without asking the agency, and see which sites keep missing out.
           </p>
           <p>
             Agencies sign each step with ML-DSA-65, a quantum-resistant signature, because inspection
@@ -50,7 +54,8 @@
         <div>
           <h2>What it can't prove</h2>
           <ul>
-            <li>That a visit happened, or that the site list was complete.</li>
+            <li>That a visit happened. A receipt only shows what an inspector signed.</li>
+            <li>That the site list was complete.</li>
             <li>That nobody inside the agency warned a site.</li>
             <li>Why an agency didn't reveal. It can only show that the round is overdue.</li>
           </ul>
@@ -58,16 +63,14 @@
       </section>
       <section class="band find">
         <form id="lookup">
-          <h2>Check another agency</h2>
+          <h2>Check any round</h2>
           <label>
-            Agency ID
-            <input name="agency" required pattern="[0-9a-fA-F]{64}" spellcheck="false" autocomplete="off" />
+            Agency ID, round ID or transaction hash
+            <input name="reference" required spellcheck="false" autocomplete="off" />
           </label>
-          <label>
-            Contract
-            <input name="contract" required pattern="C[A-Z2-7]{55}" spellcheck="false" autocomplete="off" />
-          </label>
-          <button>Show its rounds</button>
+          <button>Check it</button>
+          <p class="found" role="status"></p>
+          <p class="examples"></p>
         </form>
       </section>
     </main>

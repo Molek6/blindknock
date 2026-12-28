@@ -30,7 +30,7 @@ test('draw matches the contract', () => {
 });
 
 test('signature matches the contract', () => {
-  const { secretKey, publicKey, id } = protocol.agencyKeys(filled(7));
+  const { secretKey, publicKey, id } = protocol.signingKeys(filled(7));
   const plan = {
     list_hash: filled(1),
     list_uri: 'sites.json',
@@ -51,4 +51,27 @@ test('signature matches the contract', () => {
 
   const signature = protocol.sign(secretKey, 'commit', payload);
   assert.equal(ml_dsa65.verify(signature, payload, publicKey, { context }), true);
+});
+
+test('receipt signature matches the contract', () => {
+  const { secretKey } = protocol.signingKeys(filled(9));
+  const agency = protocol.signingKeys(filled(7)).id;
+  const visit = { report_hash: filled(5), visited_at: 1779300621 + 60 };
+  const payload = protocol.payloadFor(
+    new Uint8Array(32),
+    'CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC',
+    protocol.signedValues.file(agency, 1, 14, visit),
+  );
+  const context = protocol.ACTIONS.file;
+  const fixed = ml_dsa65.sign(payload, secretKey, { context, extraEntropy: false });
+  assert.equal(bytesToHex(protocol.sha256(fixed)), 'fa2eb3cac5ca53f6ceae694231abb7e93728b32efff40d85d498b6c033deab9a');
+});
+
+test('round status matches the contract', () => {
+  const round = (changes) => ({ plan: { reveal_deadline: 100n }, ...changes });
+  assert.equal(protocol.roundStatus(round(), 100), 'AwaitingRandomness');
+  assert.equal(protocol.roundStatus(round({ randomness: filled(1) }), 100), 'AwaitingReveal');
+  assert.equal(protocol.roundStatus(round({ randomness: filled(1) }), 101), 'Overdue');
+  assert.equal(protocol.roundStatus(round({ revealed_at: 100n }), 500), 'Revealed');
+  assert.equal(protocol.roundStatus(round({ revealed_at: 101n }), 500), 'RevealedLate');
 });

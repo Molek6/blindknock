@@ -2,13 +2,7 @@
 
 import { bytesToHex } from '@noble/hashes/utils.js';
 import { drandRoundTime } from '../src/protocol.js';
-import { el, externalLink } from './dom.js';
-
-const formatTime = (seconds) =>
-  new Date(Number(seconds) * 1000).toLocaleString(undefined, {
-    dateStyle: 'medium',
-    timeStyle: 'long',
-  });
+import { el, externalLink, formatTime } from './dom.js';
 
 /** `transactions` maps commit, draw, refused and reveal to explorer links, where known. */
 export function timeline(round, transactions = {}) {

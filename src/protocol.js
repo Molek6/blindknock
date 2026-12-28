@@ -1,7 +1,7 @@
 // The BlindKnock rules, written independently of the contract.
 //
 // Everything here must match contracts/blindknock. The page uses it to repeat a
-// draw without trusting the contract, and agencies use it to sign.
+// draw without trusting the contract, and agencies and inspectors use it to sign.
 
 import { bls12_381 } from '@noble/curves/bls12-381.js';
 import { sha256 } from '@noble/hashes/sha2.js';
@@ -9,12 +9,18 @@ import { concatBytes, hexToBytes, utf8ToBytes } from '@noble/hashes/utils.js';
 import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js';
 import { Address, nativeToScVal, xdr } from '@stellar/stellar-sdk';
 
+/** The most sites one round can draw. Matches the contract. */
+export const MAX_PICKS = 50;
+
 const DRAW_DOMAIN = utf8ToBytes('blindknock:draw:v1');
 
 export const ACTIONS = {
   register: utf8ToBytes('blindknock:register:v1'),
   commit: utf8ToBytes('blindknock:commit:v1'),
   reveal: utf8ToBytes('blindknock:reveal:v1'),
+  appoint: utf8ToBytes('blindknock:appoint:v1'),
+  dismiss: utf8ToBytes('blindknock:dismiss:v1'),
+  file: utf8ToBytes('blindknock:file:v1'),
 };
 
 // ---- Draw ----
@@ -36,6 +42,16 @@ function uint32(value) {
   const bytes = new Uint8Array(4);
   new DataView(bytes.buffer).setUint32(0, value);
   return bytes;
+}
+
+// ---- Round state ----
+
+/** A round's state at a Unix time. Matches `status` in the contract. */
+export function roundStatus(round, now = Date.now() / 1000) {
+  const deadline = Number(round.plan.reveal_deadline);
+  if (round.revealed_at) return Number(round.revealed_at) > deadline ? 'RevealedLate' : 'Revealed';
+  if (now > deadline) return 'Overdue';
+  return round.randomness ? 'AwaitingReveal' : 'AwaitingRandomness';
 }
 
 // ---- drand quicknet ----
@@ -100,6 +116,19 @@ export function planToScVal(plan) {
     secret_hash: bytes(plan.secret_hash),
     site_count: u32(plan.site_count),
   };
+  return structToScVal(fields);
+}
+
+/** An inspector's visit, as the receipts contract stores it. */
+export function visitToScVal(visit) {
+  return structToScVal({
+    report_hash: bytes(visit.report_hash),
+    visited_at: u64(visit.visited_at),
+  });
+}
+
+/** `fields` must be in alphabetical order, as the contracts expect. */
+function structToScVal(fields) {
   return xdr.ScVal.scvMap(
     Object.entries(fields).map(
       ([name, val]) => new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol(name), val }),
@@ -116,6 +145,9 @@ export const signedValues = {
     bytes(secret),
     xdr.ScVal.scvVec(picks.map(u32)),
   ],
+  appoint: (agency, name, publicKey) => [bytes(agency), string(name), bytes(publicKey)],
+  dismiss: (agency, inspector) => [bytes(agency), bytes(inspector)],
+  file: (agency, number, site, visit) => [bytes(agency), u32(number), u32(site), visitToScVal(visit)],
 };
 
 /** The exact bytes an agency signs. See `signing_payload` in the contract. */
@@ -133,7 +165,7 @@ export function payloadFor(networkId, contractId, values) {
 }
 
 /** Makes an ML-DSA-65 key pair from a 32-byte seed. Whoever has the seed can sign. */
-export function agencyKeys(seed) {
+export function signingKeys(seed) {
   const { publicKey, secretKey } = ml_dsa65.keygen(seed);
   return { publicKey, secretKey, id: sha256(publicKey) };
 }
