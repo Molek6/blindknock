@@ -164,6 +164,7 @@ async function load(note) {
   try {
     const query = new URLSearchParams(location.search);
     const agencyId = (query.get('agency') ?? saved.example.agency).trim().toLowerCase();
+    if (!/^[0-9a-f]{64}$/.test(agencyId)) throw new Error('An agency ID has 64 characters, using only 0-9 and a-f.');
     const contractId = currentContract().trim();
     const client = new BlindKnockClient({ contractId });
     const { agency, rounds } = await readAgency(client, agencyId);
@@ -171,7 +172,7 @@ async function load(note) {
       loadLists(rounds, async (uri) => (await fetchList(uri)).bytes),
       readReceipts(contractId, agencyId, rounds),
     ]);
-    const wanted = Number(query.get('round'));
+    const wanted = query.get('round');
     if (isCurrent()) showAgency({ agency, agencyId, contractId, rounds, namesFor, receipts, wanted, note, isCurrent });
   } catch (error) {
     if (!isCurrent()) return;
@@ -201,8 +202,9 @@ function showAgency({ agency, agencyId, contractId, rounds, namesFor, receipts, 
   );
   if (!rounds.length) return showVerdict('', 'No rounds yet', about);
 
-  const first =
-    rounds.find(({ number }) => number === wanted) ?? rounds.findLast(isRevealed) ?? rounds.at(-1);
+  // A round that was asked for by number is never swapped for another without saying so.
+  const asked = rounds.find(({ number }) => number === Number(wanted));
+  const first = asked ?? rounds.findLast(isRevealed) ?? rounds.at(-1);
   let selected;
   const picker = roundPicker(rounds, (round) => select(round));
   const pasted = note ? [el('p', { class: 'hint' }, note)] : [];
@@ -235,6 +237,16 @@ function showAgency({ agency, agencyId, contractId, rounds, namesFor, receipts, 
       },
     }),
   );
+  if (wanted && !asked) {
+    showVerdict(
+      'bad',
+      'Round not found',
+      el('p', {}, `There is no round ${wanted} to show for this agency.`),
+      about,
+      el('button', { type: 'button', onclick: () => select(first) }, `Open round ${first.number} instead`),
+    );
+    return;
+  }
   select(first);
 }
 
