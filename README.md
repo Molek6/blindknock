@@ -8,6 +8,8 @@ BlindKnock makes that question answerable. The agency locks in its list of sites
 
 **[Try it in your browser](https://molek6.github.io/blindknock/)**. There's nothing to install and you don't need a wallet. Open a door that wasn't drawn and see what happens.
 
+Prefer to watch first? Here's the [demo video](https://youtu.be/UA6tMYljNrc).
+
 [![Twenty doors, one for each site. The three that were drawn stand open.](docs/draw.png)](https://molek6.github.io/blindknock/)
 
 It's meant first for watchdog groups and for brands that inspect their suppliers. Public regulators could use it later, but they take longer to adopt new tools.
