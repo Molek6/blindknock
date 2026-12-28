@@ -1,0 +1,17 @@
+{
+  "title": "Made-up suppliers for the BlindKnock demo",
+  "sites": [
+    { "name": "Alder Knitwear" },
+    { "name": "Beacon Footwear" },
+    { "name": "Copperfield Dye House" },
+    { "name": "Dunmore Tannery" },
+    { "name": "Elmbank Zips" },
+    { "name": "Fairlea Cotton Mill" },
+    { "name": "Glenrock Packaging" },
+    { "name": "Hartwell Buttons" },
+    { "name": "Ivywood Print Works" },
+    { "name": "Juniper Outerwear" },
+    { "name": "Kestrel Textiles" },
+    { "name": "Larkfield Leather" }
+  ]
+}

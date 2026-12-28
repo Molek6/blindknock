@@ -220,6 +220,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "blindknock-receipts"
+version = "0.1.0"
+dependencies = [
+ "ml-dsa",
+ "soroban-sdk",
+]
+
+[[package]]
 name = "block-buffer"
 version = "0.10.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"

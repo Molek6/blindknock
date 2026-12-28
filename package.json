@@ -10,7 +10,10 @@
   },
   "scripts": {
     "demo": "node scripts/demo.js",
+    "rig": "node scripts/rig.js",
+    "coverage": "node scripts/coverage.js",
     "deploy": "node scripts/deploy.js",
+    "seed": "node scripts/seed.js",
     "dev": "vite web",
     "build": "vite build web --base=./",
     "test": "node --test",
